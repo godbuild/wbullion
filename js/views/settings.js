@@ -2,6 +2,7 @@ import { navigate } from '../router.js';
 import { applyTheme } from '../theme.js';
 import { getCurrentUser, getDeviceId, setCurrentUser, logout } from '../auth.js';
 import { showToast, showConfirm } from '../modal.js';
+import { chooseScreenshot } from '../wwaiter.js';
 
 const THEME_CYCLE = ['light', 'dark', 'system'];
 const THEME_ICONS = { light: 'fa-sun', dark: 'fa-moon', system: 'fa-adjust' };
@@ -60,6 +61,11 @@ export function renderSettings() {
     <button class="wb-card" id="withdrawBtn" style="display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:10px;background:var(--bg-primary);border:1px solid var(--border-color);width:100%;cursor:pointer;text-align:left;">
       <span style="font-weight:600;">Withdraw Funds</span>
       <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <button class="wb-card" id="shareScreenshotBtn" style="display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:10px;background:var(--bg-primary);border:1px solid var(--border-color);width:100%;cursor:pointer;text-align:left;">
+      <span style="font-weight:600;">Share a screenshot with W Waiter</span>
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
     </button>
 
     <button class="wb-card" id="permBtn" style="display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:10px;background:var(--bg-primary);border:1px solid var(--border-color);width:100%;cursor:pointer;text-align:left;">
@@ -125,6 +131,7 @@ export function renderSettings() {
   document.getElementById('erBtn').onclick = () => navigate('/er');
   document.getElementById('referralBtn').onclick = () => navigate('/referral');
   document.getElementById('withdrawBtn').onclick = () => navigate('/withdrawal');
+  document.getElementById('shareScreenshotBtn').onclick = chooseScreenshot;
   document.getElementById('permBtn').onclick = () => navigate('/permissions');
   document.getElementById('termsBtn').onclick = () => navigate('/terms');
   document.getElementById('helpBtn').onclick = () => navigate('/help');
