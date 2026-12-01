@@ -100,6 +100,7 @@ function showDashboard(sessionData) {
   loadQuickActions();
   loadAdminEarnings();
   loadPayments('pending');
+  loadWithdrawals('pending');
   loadUsers();
   loadGallery();
   loadNominees();
@@ -110,6 +111,7 @@ function showDashboard(sessionData) {
   setInterval(loadStats, 10000);
   setInterval(loadAdminEarnings, 15000);
   setInterval(loadPayments.bind(null, currentPaymentTab), 8000);
+  setInterval(loadWithdrawals.bind(null, currentWithdrawalTab), 15000);
 }
 
 // ============ Status bar ============
@@ -354,6 +356,78 @@ async function loadPayments(status) {
         `}
       </div>
     </div>`).join('');
+}
+
+// ============ Withdrawal requests ============
+let currentWithdrawalTab = 'pending';
+
+document.querySelectorAll('#withdrawalTabs .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    currentWithdrawalTab = tab.dataset.status;
+    document.querySelectorAll('#withdrawalTabs .tab').forEach(button => {
+      const active = button === tab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    loadWithdrawals(currentWithdrawalTab);
+  });
+});
+
+document.getElementById('refreshWithdrawals')?.addEventListener('click', () => loadWithdrawals(currentWithdrawalTab));
+
+async function loadWithdrawals(status = currentWithdrawalTab) {
+  const el = document.getElementById('withdrawalsList');
+  if (!el) return;
+  el.innerHTML = '<p class="muted">Loading withdrawal requests…</p>';
+
+  try {
+    const response = await adminFetch(`${API}/admin?action=withdrawals-list&status=${encodeURIComponent(status)}`);
+    const data = await response.json();
+    if (!response.ok) {
+      el.innerHTML = `<p class="muted">${escapeAdminHtml(data.error || 'Unable to load withdrawal requests')}</p>`;
+      return;
+    }
+
+    const requests = (data.requests || []).slice().sort((a, b) => {
+      const aDate = Date.parse(a.created_at || a.submitted_at || a.requested_at || '') || 0;
+      const bDate = Date.parse(b.created_at || b.submitted_at || b.requested_at || '') || 0;
+      return bDate - aDate;
+    });
+    if (requests.length === 0) {
+      el.innerHTML = `<p class="muted">No ${status === 'pending' ? 'pending ' : ''}withdrawal submissions.</p>`;
+      return;
+    }
+
+    const knownStatuses = new Set(['pending', 'approved', 'rejected', 'paid', 'completed', 'processing']);
+    el.innerHTML = requests.map(request => {
+      const user = request.user || {};
+      const name = user.full_name || user.username || 'Unknown user';
+      const submittedAt = request.created_at || request.submitted_at || request.requested_at;
+      const dateLabel = submittedAt && !Number.isNaN(Date.parse(submittedAt))
+        ? new Date(submittedAt).toLocaleString()
+        : 'Date unavailable';
+      const requestStatus = String(request.status || 'pending').toLowerCase();
+      const statusClass = knownStatuses.has(requestStatus) ? requestStatus : 'pending';
+      const amount = Number(request.amount);
+      return `
+        <article class="withdrawal-card">
+          <div class="withdrawal-info">
+            <h3>${escapeAdminHtml(name)}</h3>
+            <p>${escapeAdminHtml(user.email || 'No email')} · @${escapeAdminHtml(user.username || 'unknown')}</p>
+            <div class="withdrawal-grid">
+              <div><span>Amount:</span> <strong>NGN ${Number.isFinite(amount) ? amount.toLocaleString() : '—'}</strong></div>
+              <div><span>Bank:</span> ${escapeAdminHtml(request.bank_name || '—')}</div>
+              <div><span>Account name:</span> ${escapeAdminHtml(request.account_name || '—')}</div>
+              <div><span>Account number:</span> ${escapeAdminHtml(request.account_number || '—')}</div>
+              <div><span>Submitted:</span> ${escapeAdminHtml(dateLabel)}</div>
+            </div>
+          </div>
+          <div><span class="status-pill ${statusClass}">${escapeAdminHtml(request.status || 'pending')}</span></div>
+        </article>`;
+    }).join('');
+  } catch {
+    el.innerHTML = '<p class="muted">Unable to load withdrawal requests. Try refreshing.</p>';
+  }
 }
 
 window.viewScreens = (sms, receipt) => {
