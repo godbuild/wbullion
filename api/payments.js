@@ -1,7 +1,6 @@
 import { getAdminClient } from '../lib/supabase.js';
 import { resolveUser, stripPassword } from '../lib/auth.js';
-
-const WITHDRAWAL_OPEN_DATE = new Date('2026-12-01T00:00:00Z');
+import { WITHDRAWAL_OPEN_DATE, WITHDRAWAL_CLOSE_DATE, withdrawalWindowState } from '../js/withdrawal-window.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
 
@@ -42,10 +41,17 @@ async function withdrawal(req, res) {
   const user = await resolveUser(req);
   if (!user) return res.status(401).json({ error: 'Not authenticated' });
 
-  if (new Date() < WITHDRAWAL_OPEN_DATE) {
+  const windowState = withdrawalWindowState();
+  if (windowState === 'not-open') {
     return res.status(403).json({
       error: 'Withdrawals open December 1, 2026',
       openDate: WITHDRAWAL_OPEN_DATE.toISOString()
+    });
+  }
+  if (windowState === 'closed') {
+    return res.status(403).json({
+      error: 'The withdrawal window has closed',
+      closeDate: WITHDRAWAL_CLOSE_DATE.toISOString()
     });
   }
 
