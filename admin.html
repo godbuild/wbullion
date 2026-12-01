@@ -84,6 +84,21 @@
         <div id="paymentsList" class="payments-list"></div>
       </section>
 
+      <section class="panel" id="withdrawalsPanel">
+        <div class="panel-head">
+          <div>
+            <h2><i class="fas fa-money-bill-transfer"></i> Withdrawal Requests</h2>
+            <p class="muted">Review submitted amounts and bank details.</p>
+          </div>
+          <button id="refreshWithdrawals" class="btn btn-ghost" type="button"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        <div class="tabs" id="withdrawalTabs" role="tablist" aria-label="Withdrawal request status">
+          <button class="tab active" type="button" data-status="pending" role="tab" aria-selected="true">Pending</button>
+          <button class="tab" type="button" data-status="all" role="tab" aria-selected="false">All submissions</button>
+        </div>
+        <div id="withdrawalsList" class="withdrawals-list" aria-live="polite"></div>
+      </section>
+
       <section class="panel" id="usersPanel">
         <div class="panel-head">
           <h2><i class="fas fa-users"></i> Users <span id="activeUsersIndicator" class="active-users-indicator" title="Users active in the last 15 minutes">0 active</span></h2>

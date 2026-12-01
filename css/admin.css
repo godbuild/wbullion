@@ -108,6 +108,15 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); co
 .status-pill.confirmed { background: #d1fae5; color: #065f46; }
 .status-pill.rejected { background: #fee2e2; color: #991b1b; }
 
+/* Withdrawal requests */
+.withdrawals-list { display: flex; flex-direction: column; gap: 12px; }
+.withdrawal-card { border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.withdrawal-info { flex: 1; min-width: 220px; }
+.withdrawal-info h3 { font-size: 15px; }
+.withdrawal-info p { margin-top: 3px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.withdrawal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin-top: 12px; font-size: 13px; }
+.withdrawal-grid span { color: var(--muted); }
+
 /* Users */
 .users-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
 .user-row { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: white; }

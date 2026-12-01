@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     case 'reset-all':        return resetAll(req, res);
     case 'payments-list':    return paymentsList(req, res);
     case 'payments-single':  return paymentsSingle(req, res);
+    case 'withdrawals-list': return withdrawalsList(req, res);
     case 'receipt':          return receipt(req, res);
     case 'send-email':       return sendEmail(req, res);
     case 'broadcast':        return broadcast(req, res);
@@ -462,6 +463,37 @@ async function paymentsSingle(req, res) {
     return res.status(200).json({ success: true, action: 'rejected' });
   }
   res.status(400).json({ error: 'Invalid action' });
+}
+
+// ---------- withdrawal requests list ----------
+async function withdrawalsList(req, res) {
+  if (!(await requireAdmin(req, res))) return;
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+  const status = typeof req.query.status === 'string' ? req.query.status : 'pending';
+  if (!['pending', 'all'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid withdrawal status filter' });
+  }
+
+  const sb = getAdminClient();
+  let query = sb.from('withdrawal_requests').select('*').limit(500);
+  if (status === 'pending') query = query.eq('status', 'pending');
+
+  const { data: requests, error } = await query;
+  if (error) return res.status(500).json({ error: error.message });
+
+  const userIds = [...new Set((requests || []).map(request => request.user_id).filter(Boolean))];
+  const { data: users, error: usersError } = userIds.length
+    ? await sb.from('users').select('id, username, full_name, email').in('id', userIds)
+    : { data: [], error: null };
+  if (usersError) return res.status(500).json({ error: usersError.message });
+
+  const usersById = Object.fromEntries((users || []).map(user => [user.id, user]));
+  const result = (requests || []).map(request => ({
+    ...request,
+    user: usersById[request.user_id] || null
+  }));
+  return res.status(200).json({ requests: result });
 }
 
 // ---------- receipt (returns HTML) ----------
