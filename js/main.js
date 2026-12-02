@@ -193,6 +193,7 @@ function detectSource(text) {
       navigate(user ? (user.activated ? '/home' : '/activation') : '/login', { replace: true });
     }
   }
+  void showLatestBroadcast();
 })();
 
 async function showBanScreen(user) {
