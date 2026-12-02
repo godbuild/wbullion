@@ -22,7 +22,7 @@ function renderBroadcast(broadcast) {
   popup.className = `broadcast-popup ${isFullscreen ? 'broadcast-popup-fullscreen' : 'broadcast-popup-bottom'}`;
   const image = broadcast.cover_image || broadcast.inline_image;
   popup.innerHTML = `
-    <div class="broadcast-popup-card" ${broadcast.background_image ? `style="background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.9)),url('${broadcast.background_image.replace(/'/g, '%27')}')"` : ''}>
+    <div class="broadcast-popup-card" role="region" aria-label="Announcement" tabindex="0" ${broadcast.background_image ? `style="background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.9)),url('${broadcast.background_image.replace(/'/g, '%27')}')"` : ''}>
       <button class="broadcast-popup-close" type="button" aria-label="Close announcement">&times;</button>
       ${image ? `<img class="broadcast-popup-image" src="${image.replace(/"/g, '&quot;')}" alt="Announcement image">` : ''}
       ${broadcast.title ? `<h2>${safeMarkup(broadcast.title)}</h2>` : ''}
